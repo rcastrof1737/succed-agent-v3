@@ -1,0 +1,22 @@
+# Deal structuring options (new: neither donor platform does this).
+# Every number is an ILLUSTRATIVE ASSUMPTION per country; a lender, counsel and the IC set the real terms.
+version: structuring_v1
+dscr_target: 1.25
+min_buyer_irr: 0.20
+target_buyer_irr: 0.25
+fees_pct_ev: 0.03
+senior:
+  max_x_ebitda: {US: 3.0, ES: 2.75, EU: 2.75, CL: 2.5, UY: 2.25, MX: 2.0, CO: 2.0, PE: 2.0, AR: 1.0}
+  rate: {US: 0.095, ES: 0.07, EU: 0.07, CL: 0.105, UY: 0.10, MX: 0.13, CO: 0.13, PE: 0.12, AR: 0.20}
+  years: 7
+seller_note:
+  max_pct_price: 0.20
+  rate: 0.06
+  years: 5
+  standby_years: 2      # interest-only / standby during the first years is common; modelled as not serviced
+earnout:
+  max_pct_price: 0.20
+  year: 2
+  probability: 0.6      # expected payout used for buyer returns; seller sees the full headline
+rollover:
+  pct_equity: 0.15

@@ -75,6 +75,14 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--letters-for", action="append", default=[], help="company ids a human selected for letters")
     a = sub.add_parser("check-contacts", help="Route contacts and run the deliverability gate")
     a.add_argument("--strict", action="store_true")
+    a = sub.add_parser("deal-fit", help="Rank Deal Fit (price, structure, mandate) for a searcher's introductions")
+    a.add_argument("searcher_id")
+    a.add_argument("--top", type=int, default=10)
+    a = sub.add_parser("grant-access", help="HUMAN decision on a buyer's access request (seller side)")
+    a.add_argument("request_id", type=int)
+    a.add_argument("--decision", choices=["approved", "declined", "revoked"], default="approved")
+    a.add_argument("--by", required=True)
+    a.add_argument("--reason", default="")
     a = sub.add_parser("deal", help="Deal returns from a JSON file of Deal inputs")
     a.add_argument("file")
     args = p.parse_args(argv)
@@ -108,6 +116,10 @@ def main(argv: list[str] | None = None) -> int:
         print(Path(r["dir"], "summary.md").read_text(encoding="utf-8"))
     elif args.cmd == "check-contacts":
         _print(svc.check_contacts(strict=args.strict))
+    elif args.cmd == "deal-fit":
+        _print(svc.rank_deals(args.searcher_id, args.top))
+    elif args.cmd == "grant-access":
+        _print(svc.decide_access(args.request_id, args.decision, args.by, args.reason))
     elif args.cmd == "deal":
         _print(svc.deal_returns(json.loads(Path(args.file).read_text())))
     return 0

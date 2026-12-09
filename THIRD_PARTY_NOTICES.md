@@ -15,5 +15,9 @@ attributed in each module's docstring. Thank you to these authors.
 | [nickcals/multiples](https://github.com/nickcals/multiples), ExitValue.ai, DOI 10.5281/zenodo.20398222 | CC BY 4.0 | **Copied** unmodified: `multiples_flat.csv` (data as of October 2026) | `data/benchmarks/smb_multiples_2026-10.csv`, `benchmarks.py` |
 | [zoharbabin/due-diligence-agents](https://github.com/zoharbabin/due-diligence-agents), © Zohar Babin | Apache-2.0 | Principle that every diligence finding traces to document, page and an exact quote checked against the source text | `diligence.verify_citation`, `diligence.red_flag` |
 
+| [sickpyramid/ReaFuse](https://github.com/sickpyramid/ReaFuse) and the [reverse-engineer-anything](https://github.com/topics/reverse-engineer-anything) topic | Method only (no code used) | Workflow Find → Dissect (behavior-only spec cards) → Fuse → Contract (acceptance tests traced to each donor) → Grow → Verify → Originality → Report | `docs/rea/`, `tests/test_v03_fusion.py` |
+
+**Observed products (no code, copy, design or data used).** Deale (deale.es) and Adquiere (adquiere.co) were studied from their public, logged-out pages on 8 December 2026 to write behavior-only spec cards (`docs/rea/spec_cards.md`). Their names and trademarks belong to their owners; Succed is not affiliated with either.
+
 The GitHub topic page [mergers-and-acquisitions](https://github.com/topics/mergers-and-acquisitions) was used to find the last three projects.
 The Apache-2.0 projects require that this notice be kept with any redistribution of the adapted parts.

@@ -16,7 +16,7 @@ You (Claude) are the reasoning layer. The `succed` MCP server is the determinist
 | 1. Origination | `origination-agent` | `import_companies`, `upsert_company`, `screen_company`, `add_contacts`, `check_contacts` |
 | 1b. Outreach | `outreach-writer` | `save_voice_profile`, `validate_copy`, `queue_sequence` |
 | 2. Screening | `screening-agent` | `upsert_company`, `score_company`, `screen_company`, `economic_ebitda`, `benchmark_multiple` |
-| 3. Matching | `matching-agent` | `match` (screen-aware) |
+| 3. Matching | `matching-agent` | `match` (screen-aware), `deal_fit`, `rank_deals`, `value_company`, `structure_deal`, `public_card` |
 | 4. Diligence and execution | `diligence-agent` | `diligence_checklist`, `deal_returns`, `debt_capacity`, `draft_loi`, `draft_ic_memo`, `advance_pipeline` |
 | 4b. Syndicate | `syndicate-agent` | `investor_shortlist`, `deal_returns` |
 | 5. Learning loop | `learning-agent` | `scorecard`, `record_outcome`, `calibrate`, `returns_levers` |
@@ -37,6 +37,8 @@ You (Claude) are the reasoning layer. The `succed` MCP server is the determinist
 11. **The deliverability gate is final.** Never email an address whose verifier verdict is undeliverable, unconfirmed (timeout) or missing. Never add a bypass.
 12. **Spend caps are hard.** `config/budgets.yaml` caps paid rows, contact lookups, verifications and postage (`letters_live_usd` ships at 0). Raise them only on a person's instruction.
 13. **Price on economic EBITDA.** Every seller add-back is accepted, rejected or partially accepted with a reason; the base case exits at the entry multiple.
+14. **Sellers control access.** Before access a buyer sees only `public_card` (bands, no figures, no price). Access needs NDA acceptance, verified KYC and a named person's approval (`succed grant-access <id> --by <name>`). Agents cannot approve. Max 4 buyers hold access per company.
+15. **Structures are proposals.** `structure_deal` terms are illustrative per-country assumptions; an LOI still goes through `create_draft`, counsel and the IC.
 
 ## Conventions
 
@@ -52,5 +54,6 @@ You (Claude) are the reasoning layer. The `succed` MCP server is the determinist
 - `/draft-outreach <searcher> <company>`, `/draft-loi <company>`, `/ic-memo <searcher> <company>`
 - `/pilot-scorecard [investor]`, `/calibrate`, `/returns`
 - `/run-cycle`, `/find-contacts`, `/setup-voice`, `/write-outreach`, `/rank-outreach`, `/ideate-niches`
+- `/value-company`, `/structure-deal`, `/deal-fit <searcher> [company]`
 - `/economic-ebitda`, `/deal-returns`, `/debt-capacity`, `/dd-checklist`, `/investor-shortlist`
 - Third-party methods and data are credited in `THIRD_PARTY_NOTICES.md`.

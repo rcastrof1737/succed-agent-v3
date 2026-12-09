@@ -1,6 +1,6 @@
 # Succed: AI deal-matching for search funds
 
-Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners** looking for a successor, and **investors** such as Altos Andes Capital. It runs as an agent platform inside **Claude Code**: eight specialist subagents cover the five AI layers plus searcher selection, outreach writing and syndicate building. A deterministic, tested Python engine (32 MCP tools, 88 tests) scores, gates and audits everything the agents propose.
+Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners** looking for a successor, and **investors** such as Altos Andes Capital. It runs as an agent platform inside **Claude Code**: eight specialist subagents cover the five AI layers plus searcher selection, outreach writing and syndicate building. A deterministic, tested Python engine (39 MCP tools, 103 tests) scores, gates and audits everything the agents propose.
 
 > **Design principle:** the LLM reads and proposes; the engine scores; humans approve anything that leaves the platform.
 
@@ -12,7 +12,7 @@ Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners*
 | 1. Origination | `origination-agent` | Builds owner-transition target lists, verifies ownership, finds owner contacts | Import/dedupe by domain, Pass/Fail/Flag screen, contact checks, **deliverability gate** |
 | 1b. Outreach | `outreach-writer` | Learns the searcher's own voice; writes Email 1, LinkedIn note, sign-off, letter paragraph | Voice profile store, copy checks, email-first sequence queued for approval |
 | 2. Screening | `screening-agent` | Extracts a CompanyProfile from CIMs with exact-quote evidence; rebuilds economic EBITDA | Company Score ± confidence, knock-outs, economic EBITDA bridge, benchmark multiples |
-| 3. Matching | `matching-agent` | Judges semantic fit and explains each introduction | Fit Index, ≥70/≥70 gate, screen-aware holds, max 4 searchers per company |
+| 3. Matching | `matching-agent` | Judges semantic fit, then whether this buyer can pay this price with a structure that closes | Fit Index, ≥70/≥70 gate, screen-aware holds, max 4 searchers per company **across searchers**; **Deal Fit** (price, structure, mandate, verification) |
 | 4. Diligence and execution | `diligence-agent` | Checklist, red flags, valuation, financing, LOI and IC memo | Deal returns (attribution, scenarios, bid ceiling, covenants), lender debt capacity, SBA checks (US only) |
 | 4b. Syndicate | `syndicate-agent` | Shortlists co-investors to fill the equity gap | Investor scoring and pipeline stages |
 | 5. Learning loop | `learning-agent` | Weekly investor scorecard, monthly board alerts, quarterly recalibration | Scorecard, in-search alerts, logistic calibration with fairness guard |
@@ -20,6 +20,22 @@ Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners*
 `run_cycle` / `/run-cycle` chains layers 1–3 and the outreach layer with approval gates. Spend gates (G1 data, G2 contacts) need a human, or `--auto` within the budget caps. The cycle **always halts before anything is sent**.
 
 See [`docs/architecture.md`](docs/architecture.md) for the full design and [`docs/proof-run/`](docs/proof-run/README.md) for a full run on hypothetical data.
+
+## What's new in v0.3: marketplace fusion
+
+Built with the Reverse Engineer Anything method ([topic](https://github.com/topics/reverse-engineer-anything); workflow
+from ReaFuse: Find → Dissect → Fuse → Contract → Grow → Verify → Originality → Report). We studied the **public,
+logged-out pages** of two SMB marketplaces, wrote behavior-only spec cards ([`docs/rea/spec_cards.md`](docs/rea/spec_cards.md)),
+fused the best of each and added what neither does. No code, copy, design or data was taken from either site.
+
+| From | Behavior | Succed v0.3 |
+|---|---|---|
+| Deale (Spain) | Buyer profile with capital and stake; code-name listings; in-platform NDA | Buyer **mandate** on the thesis: equity budget, transaction types, KYC |
+| Adquiere (LatAm) | Banded public cards; seller approves each buyer; verified tax-authority financials; three-method valuation | `public_card`, `request_access` + human `grant-access` (max 4 buyers), `financials_verified_by`, `value_company` |
+| Neither | What can *this* searcher pay, and with which structure does the deal close? | `structure_deal` (bank debt, standby seller note, earn-out, rollover by country), **Deal Fit** and `rank_deals` |
+
+Also fixed from v0.2 testing: the 4-searchers-per-company cap now holds across searchers, and fit scores are indexed.
+Run `python scripts/run_marketplace_demo.py` for [`docs/proof-run/marketplace.md`](docs/proof-run/marketplace.md).
 
 ## What's new in v0.2
 
@@ -46,10 +62,11 @@ See [`docs/architecture.md`](docs/architecture.md) for the full design and [`doc
 git clone <this repo> && cd succed-agent
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"          # add ,agent for the Agent SDK runner
-pytest                            # 88 tests
+pytest                            # 103 tests
 python scripts/run_hypothetical.py   # full gated cycle + finance on HYPOTHETICAL data -> docs/proof-run/
 python -m succed.cli demo         # loads SYNTHETIC data (fictitious companies/searchers)
 python -m succed.cli match s-001
+python scripts/run_marketplace_demo.py   # v0.3 valuation, structuring, Deal Fit, access on HYPOTHETICAL data
 ```
 
 ### In Claude Code

@@ -1,0 +1,21 @@
+# Triangulated valuation (fusion of Adquiere "Valora" three-method behavior and Deale's DCF valuation).
+# EVERY number below is an ILLUSTRATIVE MODELLING ASSUMPTION, not a market statistic.
+# Changing anything here means bumping version and partner sign-off.
+version: valuation_v1
+weights: {comps: 0.40, dcf: 0.30, buyer: 0.30}      # re-normalized over the methods that return a value
+comps:
+  # The benchmark set is mostly US. We do NOT apply a country discount by default: we warn instead.
+  country_factor: {US: 1.0, ES: 1.0, MX: 1.0, CO: 1.0, CL: 1.0, PE: 1.0, AR: 1.0, UY: 1.0, EU: 1.0}
+  non_us_warning: "Comparable multiples are mostly US deals; no country adjustment applied. Treat as weak evidence."
+dcf:
+  # Illustrative USD discount rates for an SMB equity-like cash flow. Replace with the fund's own view.
+  discount_rate: {US: 0.16, ES: 0.17, EU: 0.17, CL: 0.19, UY: 0.20, MX: 0.21, CO: 0.21, PE: 0.21, AR: 0.28}
+  terminal_growth: 0.02
+  years: 5
+  spread: {rate_pts: 0.02, growth_pts: 0.03}         # low / high cases
+buyer:
+  irr_targets: {low: 0.30, mid: 0.25, high: 0.20}    # higher target IRR -> lower price a buyer can pay
+price_fit:
+  full_marks_up_to: mid        # ask at or below the concluded midpoint scores 100
+  at_high: 60                  # ask at the top of the range scores 60
+  zero_at_high_times: 1.30     # ask 30% above the top of the range scores 0

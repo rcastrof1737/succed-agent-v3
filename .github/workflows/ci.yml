@@ -28,3 +28,7 @@ jobs:
         run: |
           python scripts/run_hypothetical.py > /dev/null
           grep -q "halted at \*\*G4\*\*" docs/proof-run/README.md
+      - name: Marketplace demo (v0.3) on hypothetical data
+        run: |
+          python scripts/run_marketplace_demo.py > /dev/null
+          grep -q "Deal Fit" docs/proof-run/marketplace.md

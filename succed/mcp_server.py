@@ -272,6 +272,65 @@ def run_cycle(searcher_id: str, companies_path: Optional[str] = None, contacts_p
     return svc().run_cycle(searcher_id, companies_path, contacts_path, copy_path, as_of, auto, None, letters_for)
 
 
+# ---------------------------------------------------------------- v0.3 marketplace fusion
+@mcp.tool()
+def value_company(economic_ebitda_usd_m: float, sector: str, country: str, ebitda_growth: float = 0.05,
+                  fcf_conversion: float = 0.60, maintenance_capex_usd_m: float = 0.0,
+                  asking_price_usd_m: Optional[float] = None, net_debt_usd_m: float = 0.0,
+                  discount_rate: Optional[float] = None) -> dict:
+    """Triangulated value range: comparable multiples (never imputed), DCF and the buyer's view (bid ceiling at a
+    target IRR capped by lender-financeable price). Soccer field, concluded EV/equity range and price fit of the ask."""
+    return svc().value_company(economic_ebitda_usd_m, sector, country, ebitda_growth=ebitda_growth,
+                               fcf_conversion=fcf_conversion, maintenance_capex_usd_m=maintenance_capex_usd_m,
+                               asking_price_usd_m=asking_price_usd_m, net_debt_usd_m=net_debt_usd_m,
+                               discount_rate=discount_rate)
+
+
+@mcp.tool()
+def structure_deal(asking_price_usd_m: float, economic_ebitda_usd_m: float, country: str,
+                   buyer_equity_budget_usd_m: Optional[float] = None, maintenance_capex_usd_m: float = 0.0,
+                   ebitda_growth: float = 0.06, fcf_conversion: float = 0.60, transaction_type: str = "sell_100",
+                   stake_for_sale_pct: Optional[float] = None) -> dict:
+    """Candidate structures (bank debt, seller note on standby, earn-out, rollover) checked for coverage, the buyer's
+    equity budget and IRR floor; ranked by seller cash at close then buyer IRR. Terms are illustrative assumptions."""
+    return svc().structure_deal(asking_price_usd_m, economic_ebitda_usd_m, country,
+                                buyer_equity_budget_usd_m=buyer_equity_budget_usd_m,
+                                maintenance_capex_usd_m=maintenance_capex_usd_m, ebitda_growth=ebitda_growth,
+                                fcf_conversion=fcf_conversion, transaction_type=transaction_type,
+                                stake_for_sale_pct=stake_for_sale_pct)
+
+
+@mcp.tool()
+def deal_fit(searcher_id: str, company_id: str, economic_ebitda_usd_m: Optional[float] = None) -> dict:
+    """Deal Fit for one searcher and one company: price, structure, mandate and verification, with knock-outs."""
+    return svc().deal_fit(searcher_id, company_id, economic_ebitda_usd_m)
+
+
+@mcp.tool()
+def rank_deals(searcher_id: str, top_n: int = 10) -> dict:
+    """Fit Index gate first, then Deal Fit for every proposed introduction: pursue / negotiate / pass / no_deal."""
+    return svc().rank_deals(searcher_id, top_n)
+
+
+@mcp.tool()
+def public_card(company_id: str) -> dict:
+    """What any buyer may see before access: alias, sector, country, revenue band, margin band, verified badge."""
+    return svc().public_card(company_id)
+
+
+@mcp.tool()
+def request_access(searcher_id: str, company_id: str, nda_accepted: bool) -> dict:
+    """Record the buyer's NDA acceptance and request access. A named person on the seller side approves each buyer
+    (CLI: succed grant-access). Agents cannot approve; max 4 buyers hold access per company."""
+    return svc().request_access(searcher_id, company_id, nda_accepted)
+
+
+@mcp.tool()
+def company_for(searcher_id: str, company_id: str) -> dict:
+    """Full profile if this searcher's access was approved, otherwise only the public card."""
+    return svc().company_for(searcher_id, company_id)
+
+
 def main() -> None:
     mcp.run()
 

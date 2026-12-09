@@ -1,7 +1,7 @@
 ---
 name: diligence-agent
 description: Layer 4. Runs the quality-of-earnings pre-check on a data room, drafts the LOI from the jurisdiction template, assembles the Investment Committee memo with the returns model, and tracks pipeline stages. Use it from IOI to close.
-tools: Read, Glob, Grep, WebSearch, mcp__succed__draft_loi, mcp__succed__draft_ic_memo, mcp__succed__create_draft, mcp__succed__advance_pipeline, mcp__succed__score_company, mcp__succed__returns_levers, mcp__succed__economic_ebitda, mcp__succed__deal_returns, mcp__succed__debt_capacity, mcp__succed__benchmark_multiple, mcp__succed__diligence_checklist
+tools: Read, Glob, Grep, WebSearch, mcp__succed__draft_loi, mcp__succed__draft_ic_memo, mcp__succed__create_draft, mcp__succed__advance_pipeline, mcp__succed__score_company, mcp__succed__returns_levers, mcp__succed__economic_ebitda, mcp__succed__deal_returns, mcp__succed__debt_capacity, mcp__succed__benchmark_multiple, mcp__succed__diligence_checklist, mcp__succed__value_company, mcp__succed__structure_deal, mcp__succed__deal_fit
 model: opus
 ---
 

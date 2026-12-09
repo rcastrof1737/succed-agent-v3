@@ -35,6 +35,12 @@ class Deal:
     fees_pct_ev: float = 0.03                      # 2-4% of EV is typical
     covenant_max_leverage: float = 3.5             # total debt / EBITDA
     target_irr: float = 0.25
+    # v0.3 structuring terms (defaults keep v0.2 results unchanged)
+    earnout_usd_m: float = 0.0                     # contingent consideration on top of the closing price
+    earnout_year: int = 2
+    earnout_probability: float = 1.0               # expected payout used in buyer returns
+    seller_rollover_pct: float = 0.0               # share of closing equity the seller keeps (0-1)
+    seller_note_standby_years: int = 0             # years in which the seller note is neither paid nor serviced in cash
 
 
 def run(d: Deal) -> dict:
@@ -48,14 +54,24 @@ def run(d: Deal) -> dict:
     if equity <= 0:
         raise ValueError("debt exceeds price plus fees: equity must be positive")
     years, ebitda = [], e0
+    earnout_paid = 0.0
     for t in range(1, d.hold_years + 1):
         ebitda *= 1 + d.ebitda_growth
-        interest = senior * d.senior_rate + note * d.seller_rate
+        standby = t <= d.seller_note_standby_years
+        note_interest = note * d.seller_rate
+        if standby:                                  # PIK during standby: accrues, no cash
+            note += note_interest
+            note_interest = 0.0
+        interest = senior * d.senior_rate + note_interest
         fcf = ebitda * d.fcf_conversion - interest
+        if t == d.earnout_year and d.earnout_usd_m:
+            earnout_paid = d.earnout_usd_m * d.earnout_probability
+            fcf -= earnout_paid
         pay = max(0.0, fcf)
         pay_senior = min(senior, pay)
         senior -= pay_senior
-        note -= min(note, pay - pay_senior)
+        if not standby:
+            note -= min(note, pay - pay_senior)
         if fcf < 0:
             senior += -fcf                          # shortfall accretes to debt (stress signal)
         lev = (senior + note) / ebitda
@@ -66,7 +82,7 @@ def run(d: Deal) -> dict:
     debt_t = senior + note
     exit_ev = ebitda * exit_mult
     exit_equity = exit_ev - debt_t
-    moic = exit_equity / equity
+    moic = exit_equity / equity                     # rollover is pro-rata: IRR and MOIC are the same per share
     cfs = [-equity] + [0.0] * (d.hold_years - 1) + [exit_equity]
     irr = irr_periodic(cfs, periods_per_year=1) if exit_equity > 0 else -1.0
     growth = (ebitda - e0) * exit_mult
@@ -91,7 +107,10 @@ def run(d: Deal) -> dict:
         flags.append("Free cash flow does not cover interest in at least one year: debt accretes")
     return {"inputs": asdict(d), "sources_uses": {"enterprise_value": round(ev, 3), "fees": round(fees, 3),
             "senior_debt": round(d.senior_debt_x * e0, 3), "seller_note": round(d.seller_note_x * e0, 3),
-            "equity": round(equity, 3), "total_uses": round(ev + fees, 3)},
+            "equity": round(equity, 3), "total_uses": round(ev + fees, 3),
+            "buyer_equity_cheque": round(equity * (1 - d.seller_rollover_pct), 3),
+            "seller_rollover_value": round(equity * d.seller_rollover_pct, 3),
+            "earnout_headline": round(d.earnout_usd_m, 3), "earnout_expected_paid": round(earnout_paid, 3)},
             "years": years, "exit": {"ebitda": round(ebitda, 3), "multiple": exit_mult, "ev": round(exit_ev, 3),
             "net_debt": round(debt_t, 3), "equity": round(exit_equity, 3)},
             "moic": round(moic, 2), "irr_pct": round(100 * irr, 1), "attribution": attribution,
@@ -109,7 +128,11 @@ def bid_ceiling(d: Deal, lo: float = 3.0, hi: float = 12.0, step: float = 0.1) -
     """Highest entry multiple at which the base case (exit at entry) still meets target IRR."""
     best, m = None, lo
     while m <= hi + 1e-9:
-        r = run(replace(d, entry_multiple=round(m, 2), exit_multiple=None))
+        try:
+            r = run(replace(d, entry_multiple=round(m, 2), exit_multiple=None))
+        except ValueError:                          # fixed debt above price at very low multiples: skip
+            m += step
+            continue
         if r["irr_pct"] / 100 >= d.target_irr:
             best = round(m, 2)
         m += step

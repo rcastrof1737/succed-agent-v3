@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS outcomes (subject_id TEXT, kind TEXT, outcome INTEGER
 CREATE TABLE IF NOT EXISTS contacts (id TEXT PRIMARY KEY, company_id TEXT, body JSON, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS screens (rowid INTEGER PRIMARY KEY AUTOINCREMENT, company_id TEXT, status TEXT,
                                     result JSON, screened_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_scores_subject_kind ON scores(subject_id, kind);
 CREATE TABLE IF NOT EXISTS spend (rowid INTEGER PRIMARY KEY AUTOINCREMENT, cycle_id TEXT, resource TEXT,
                                   amount REAL, at TEXT);
 """
@@ -146,6 +147,19 @@ class Store:
             r = c.execute("SELECT result FROM scores WHERE subject_id=? AND kind=? ORDER BY rowid DESC LIMIT 1",
                           (subject_id, kind)).fetchone()
         return ScoreResult.model_validate_json(r["result"]) if r else None
+
+    def introduced_elsewhere(self, exclude_searcher: str) -> dict[str, set[str]]:
+        """company_id -> other searchers whose latest Fit result for it is 'introduce' (owner-protection cap)."""
+        latest: dict[str, str] = {}
+        with self.conn() as c:
+            for r in c.execute("SELECT subject_id, band FROM scores WHERE kind='fit' ORDER BY rowid"):
+                latest[r["subject_id"]] = r["band"]
+        out: dict[str, set[str]] = {}
+        for sub, band in latest.items():
+            sid, _, cid = sub.partition("::")
+            if band == "introduce" and sid != exclude_searcher:
+                out.setdefault(cid, set()).add(sid)
+        return out
 
     def events(self, searcher_id: Optional[str] = None) -> list[dict[str, Any]]:
         q, args = "SELECT * FROM pipeline_events", ()

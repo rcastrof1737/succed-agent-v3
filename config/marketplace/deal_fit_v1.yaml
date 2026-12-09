@@ -1,0 +1,11 @@
+# Deal Fit = can THIS searcher buy THIS company at a price and structure that work for both sides.
+# Separate from the Fit Index (config/scoring/fit_v1.yaml), whose weights are unchanged.
+version: deal_fit_v1
+weights: {price: 0.35, structure: 0.35, mandate: 0.20, verification: 0.10}
+bands: {pursue: 75, negotiate: 55}
+verification_points: {tax_authority: 100, audited: 100, registry: 80, management: 50, none: 30}
+disclosure:
+  revenue_bands_usd_m: [0.5, 1.5, 2.5, 5.0, 12.5]
+  margin_band_width_pts: 10
+access:
+  max_active_buyers_per_company: 4      # same owner-protection cap as the Fit Index

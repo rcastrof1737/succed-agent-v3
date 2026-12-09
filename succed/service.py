@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Optional
 
+from . import config, deal_fit as _dealfit, disclosure as _disc, structuring as _struct, valuation as _val
 from . import calibration, documents, ingest, outreach, pipeline, returns, screening, thesis as thesis_mod
 from .models import CompanyProfile, SearcherAssessment, Thesis
 from .scoring import rank_matches, score_company, score_fit, score_searcher
@@ -79,6 +80,10 @@ class _CoreService:
             return {"error": "no thesis saved for this searcher"}
         ss = self.store.latest_score(searcher_id, "searcher") or score_searcher(s)
         results = []
+        cap = config.load("scoring/fit_v1")["exclusivity"]["max_searchers_per_company"]
+        elsewhere = self.store.introduced_elsewhere(searcher_id)
+        for cid, sids in elsewhere.items():
+            sids.update(_disc.holders(self.store, cid, exclude=searcher_id))
         for c in self.store.companies():
             cs = self.store.latest_score(c.company_id, "company") or score_company(c)
             scr = screening.screen(c, th, self.store.contacts(c.company_id))
@@ -86,6 +91,11 @@ class _CoreService:
             block = screening.blocks_introduction(scr)
             f = score_fit(s, ss, th, c, cs, (similarities or {}).get(c.company_id),
                           screen_block=block, screen_failed=scr.status == screening.FAIL)
+            others = elsewhere.get(c.company_id, set())
+            if f.band == "introduce" and len(others) >= cap:
+                f.band = "hold"
+                f.warnings = [*f.warnings, f"Owner protection: {len(others)} other searchers already introduced "
+                              f"(max {cap} per company)"]
             self.store.save_score(f)
             results.append(f)
         ranked = rank_matches(results)
@@ -250,5 +260,57 @@ class _OutreachFinanceMixin:
 
 
 
-class Service(_CoreService, _OutreachFinanceMixin):
+class _MarketplaceMixin:
+    """v0.3 marketplace fusion (Deale + Adquiere + Succed): valuation, structuring, Deal Fit, disclosure, access."""
+    store: Store
+
+    def value_company(self, economic_ebitda_usd_m: float, sector: str, country: str, **kw: Any) -> dict:
+        return _val.triangulate(economic_ebitda_usd_m, sector, country, **kw)
+
+    def structure_deal(self, asking_price_usd_m: float, economic_ebitda_usd_m: float, country: str, **kw: Any) -> dict:
+        return _struct.options(asking_price_usd_m, economic_ebitda_usd_m, country, **kw)
+
+    def deal_fit(self, searcher_id: str, company_id: str, economic_ebitda_usd_m: Optional[float] = None, **kw: Any) -> dict:
+        th, c = self.store.thesis_for(searcher_id), self.store.company(company_id)
+        if not th or not c:
+            return {"error": "searcher thesis or company not found"}
+        return _dealfit.evaluate(th, c, economic_ebitda_usd_m, **kw)
+
+    def rank_deals(self, searcher_id: str, top_n: int = 10) -> dict:
+        """Deal Fit for every company the Fit Index proposes to introduce (gate first, then price and structure)."""
+        m = self.match(searcher_id, top_n=1000)
+        if "error" in m:
+            return m
+        th = self.store.thesis_for(searcher_id)
+        rows = []
+        for it in m["introduce"]:
+            c = self.store.company(it["company_id"])
+            r = _dealfit.evaluate(th, c)
+            rows.append({"company_id": c.company_id, "alias": c.alias, "fit_index": it["fit"], "deal_fit": r["deal_fit"],
+                         "band": r["band"], "recommended_structure": (r["structuring"] or {}).get("recommended"),
+                         "knockouts": r["knockouts"], "warnings": r["warnings"][:3]})
+        order = {"pursue": 0, "negotiate": 1, "needs_ask": 2, "pass": 3, "no_deal": 4}
+        rows.sort(key=lambda x: (order[x["band"]], -x["deal_fit"], -x["fit_index"]))
+        return {"searcher_id": searcher_id, "deals": rows[:top_n], "held_by_fit_index": len(m["hold"])}
+
+    def public_card(self, company_id: str) -> dict:
+        c = self.store.company(company_id)
+        return _disc.public_card(c) if c else {"error": "company not found"}
+
+    def request_access(self, searcher_id: str, company_id: str, nda_accepted: bool) -> dict:
+        th = self.store.thesis_for(searcher_id)
+        if not th or not self.store.company(company_id):
+            return {"error": "searcher thesis or company not found"}
+        return _disc.request_access(self.store, th, company_id, nda_accepted)
+
+    def decide_access(self, request_id: int, decision: str, by_whom: str, reason: str = "") -> dict:
+        """HUMAN action: exposed in the CLI only, never as an MCP tool."""
+        return _disc.decide(self.store, request_id, decision, by_whom, reason)
+
+    def company_for(self, searcher_id: str, company_id: str) -> dict:
+        c = self.store.company(company_id)
+        return _disc.profile_for(self.store, c, searcher_id) if c else {"error": "company not found"}
+
+
+class Service(_CoreService, _OutreachFinanceMixin, _MarketplaceMixin):
     """Shared by the MCP server, the CLI and the cycle runner. Returns JSON-able dicts."""

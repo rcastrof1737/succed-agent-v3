@@ -1,0 +1,15 @@
+{
+  "_note": "HYPOTHETICAL listings and buyer mandate for the v0.3 marketplace demo. Fictitious companies; not real deals.",
+  "mandate": {"searcher_id": "s-101", "equity_budget_usd_m": 7.0, "transaction_types": ["sell_100", "sell_stake"], "kyc_verified": true},
+  "listings": [
+    {"company_id": "h-01", "asking_price_usd_m": 16.8, "transaction_type": "sell_100", "financials_verified_by": "registry",
+     "economic_ebitda_usd_m": 2.89, "maintenance_capex_usd_m": 0.4,
+     "why": "Seller asks 6.0x seller-adjusted EBITDA (the v0.2 proof-run deal)"},
+    {"company_id": "h-02", "asking_price_usd_m": 13.5, "transaction_type": "sell_100", "financials_verified_by": "tax_authority",
+     "economic_ebitda_usd_m": 2.8, "maintenance_capex_usd_m": 0.4,
+     "why": "Fair ask, tax-authority verified financials"},
+    {"company_id": "h-13", "asking_price_usd_m": 12.0, "transaction_type": "sell_stake", "stake_for_sale_pct": 40,
+     "financials_verified_by": "management", "economic_ebitda_usd_m": 2.8, "maintenance_capex_usd_m": 0.4,
+     "why": "Owner wants to sell only 40%: not a control deal"}
+  ]
+}

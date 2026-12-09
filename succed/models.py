@@ -52,6 +52,11 @@ class Thesis(BaseModel):
     business_models: list[str] = Field(default_factory=list, description="e.g. b2b_services, saas, distribution")
     keywords: list[str] = Field(default_factory=list)
     text: str = ""
+    # v0.3 buyer mandate (Deale shows buyer capital and stake; Adquiere requires buyer KYC)
+    equity_budget_usd_m: Optional[float] = Field(None, description="Equity the searcher and syndicate can commit to one deal")
+    transaction_types: list[str] = Field(default_factory=lambda: ["sell_100", "sell_stake"],
+                                         description="sell_100 | sell_stake (control) | growth_capital")
+    kyc_verified: Optional[bool] = Field(None, description="Identity and source-of-funds check done by a person")
 
 
 # ---------------------------------------------------------------- helpers
@@ -106,6 +111,12 @@ class CompanyProfile(BaseModel):
     parent_company: str = ""
     ownership_verified: Optional[bool] = Field(
         None, description="True only after a web/registry check confirmed an individual or family owner")
+    # v0.3 seller side (Adquiere transaction types and verified financials; Deale asking price)
+    transaction_type: str = Field("sell_100", description="sell_100 | sell_stake | growth_capital")
+    stake_for_sale_pct: Optional[float] = Field(None, ge=0, le=100)
+    asking_price_usd_m: Optional[float] = None
+    net_debt_usd_m: Optional[float] = None
+    financials_verified_by: str = Field("", description="tax_authority | audited | registry | management | '' (none)")
 
     @field_validator("country")
     @classmethod
