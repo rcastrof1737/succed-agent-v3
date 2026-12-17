@@ -1,0 +1,12 @@
+# Seller door (behavior observed on relevofamiliar.com, re-implemented). ASSUMPTIONS unless marked.
+version: seller_v1
+sellability:
+  areas: [dependencia_del_dueno, cuentas, pacto_de_socios, segunda_linea, clientes, informe_mensual]
+  points: {verde: 2, ambar: 1, rojo: 0}      # score = points / 12 x 10
+  # Order used to name the main weak point when several areas are red.
+  priority: [dependencia_del_dueno, clientes, cuentas, segunda_linea, pacto_de_socios, informe_mensual]
+  derive:
+    owner_dependence_band: {baja: verde, media: ambar, alta: rojo}   # from owner_dependence
+    top_customer_pct: {verde_max: 15, ambar_max: 30}                 # 30 matches criba-de-oportunidades
+levers:
+  top_n: 5

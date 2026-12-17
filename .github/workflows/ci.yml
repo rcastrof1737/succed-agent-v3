@@ -32,3 +32,7 @@ jobs:
         run: |
           python scripts/run_marketplace_demo.py > /dev/null
           grep -q "Deal Fit" docs/proof-run/marketplace.md
+      - name: Buyer kit demo (v0.4) on hypothetical data
+        run: |
+          python scripts/run_buyer_kit_demo.py > /dev/null
+          grep -q "capacidad-de-compra" docs/proof-run/buyer-kit.md

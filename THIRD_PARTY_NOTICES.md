@@ -21,3 +21,9 @@ attributed in each module's docstring. Thank you to these authors.
 
 The GitHub topic page [mergers-and-acquisitions](https://github.com/topics/mergers-and-acquisitions) was used to find the last three projects.
 The Apache-2.0 projects require that this notice be kept with any redistribution of the adapted parts.
+
+## v0.4
+
+- **"skills-para-comprar" (42 skills)**, provided by the repository owner. Their text is included unchanged in `.claude/skills/`; Succed only appends an "En Succed" section to each.
+- **Relevo Familiar (relevofamiliar.com)**: public, logged-out pages studied on 16 December 2026 for a behavior-only spec card (`docs/rea/relevofamiliar_spec_card.md`). No code, copy, design, listings, multiples tables or sector studies were used. Their name and trademarks belong to their owners; Succed is not affiliated with them.
+

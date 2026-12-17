@@ -159,7 +159,7 @@ def test_claude_code_layer_is_present_and_consistent():
     tools = {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
     assert (ROOT / ".mcp.json").exists() and (ROOT / ".claude" / "settings.json").exists()
     agents = list((ROOT / ".claude" / "agents").glob("*.md"))
-    assert len(agents) == 8
+    assert len(agents) == 10         # v0.4 adds post-close-agent and seller-readiness-agent
     referenced = set()
     for f in agents + [ROOT / ".claude" / "settings.json"]:
         referenced |= set(re.findall(r"mcp__succed__([a-z_]+)", f.read_text(encoding="utf-8")))

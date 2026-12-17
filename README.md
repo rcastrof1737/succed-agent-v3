@@ -1,6 +1,6 @@
 # Succed: AI deal-matching for search funds
 
-Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners** looking for a successor, and **investors** such as Altos Andes Capital. It runs as an agent platform inside **Claude Code**: eight specialist subagents cover the five AI layers plus searcher selection, outreach writing and syndicate building. A deterministic, tested Python engine (39 MCP tools, 103 tests) scores, gates and audits everything the agents propose.
+Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners** looking for a successor, and **investors** such as Altos Andes Capital. It runs as an agent platform inside **Claude Code**: eight specialist subagents cover the five AI layers plus searcher selection, outreach writing and syndicate building. A deterministic, tested Python engine (61 MCP tools, 125 tests) scores, gates and audits everything the agents propose.
 
 > **Design principle:** the LLM reads and proposes; the engine scores; humans approve anything that leaves the platform.
 
@@ -20,6 +20,14 @@ Succed connects **searchers** (entrepreneurs through acquisition), **SMB owners*
 `run_cycle` / `/run-cycle` chains layers 1–3 and the outreach layer with approval gates. Spend gates (G1 data, G2 contacts) need a human, or `--auto` within the budget caps. The cycle **always halts before anything is sent**.
 
 See [`docs/architecture.md`](docs/architecture.md) for the full design and [`docs/proof-run/`](docs/proof-run/README.md) for a full run on hypothetical data.
+
+## What's new in v0.4: buyer kit and seller door
+
+- **42 buyer skills** ("skills-para-comprar", in Spanish) installed in `.claude/skills/`, each wired to its layer, agent, engine tools and connectors. Their numbers run in a tested engine (`succed/buyer_kit/`): purchase capacity, EBITDA to cash, working capital, net debt, yearly debt coverage, a 24-month stress test, the five-filter screen, customer concentration, owner dependence, succession signals, company and sector comparison, target ranking, risk register and contact follow-ups. See [`docs/buyer-kit/README.md`](docs/buyer-kit/README.md).
+- **Connector registry** (`config/connectors.yaml`): email drafts, calendar, meeting notes, data room, documents, spreadsheets, CRM, company data, registries, statistics, web and legal research, each with its guardrail. `connectors_for <skill>` answers which connector serves a skill.
+- **Country notes**: the skills are written for Spain; `config/buyer_kit/countries.yaml` gives the Chile, Mexico, Colombia and US equivalents (tax ID, activity code, registries, tax and labour review), to confirm with a local adviser.
+- **Seller door**, from a public-pages teardown of Relevo Familiar ([`docs/rea/relevofamiliar_spec_card.md`](docs/rea/relevofamiliar_spec_card.md)): sellability diagnostic, euro-priced value levers, seller net proceeds with adviser-supplied tax rates, buyer mandate cards, real buyer-demand counts and listing traction.
+- Two new agents (`seller-readiness-agent`, `post-close-agent`). Demo: `python scripts/run_buyer_kit_demo.py` → [`docs/proof-run/buyer-kit.md`](docs/proof-run/buyer-kit.md).
 
 ## What's new in v0.3: marketplace fusion
 
@@ -62,11 +70,12 @@ Run `python scripts/run_marketplace_demo.py` for [`docs/proof-run/marketplace.md
 git clone <this repo> && cd succed-agent
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"          # add ,agent for the Agent SDK runner
-pytest                            # 103 tests
+pytest                            # 125 tests
 python scripts/run_hypothetical.py   # full gated cycle + finance on HYPOTHETICAL data -> docs/proof-run/
 python -m succed.cli demo         # loads SYNTHETIC data (fictitious companies/searchers)
 python -m succed.cli match s-001
 python scripts/run_marketplace_demo.py   # v0.3 valuation, structuring, Deal Fit, access on HYPOTHETICAL data
+python scripts/run_buyer_kit_demo.py     # v0.4 buyer kit + seller door on HYPOTHETICAL data
 ```
 
 ### In Claude Code

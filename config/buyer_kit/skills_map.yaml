@@ -1,0 +1,54 @@
+# One row per skill in "skills-para-comprar". Used to (1) write the "En Succed" section of each skill,
+# (2) build docs/buyer-kit/README.md and (3) test that every skill and tool exists.
+version: skills_map_v1
+layers:
+  "0": "Tesis y comprador"
+  "1": "Originación"
+  "1b": "Contacto con el dueño"
+  "2": "Criba y lectura de cifras"
+  "3": "Valoración, deuda y estructura"
+  "4": "Revisión a fondo y cierre"
+  "6": "Después de comprar"
+skills:
+  criterio-de-compra:        {layer: "0",  agent: searcher-evaluator, tools: [save_thesis, size_thesis, purchase_capacity], connectors: []}
+  ranking-de-sectores:       {layer: "0",  agent: searcher-evaluator, tools: [sector_ranking], connectors: [web_research, official_statistics]}
+  radiografia-de-sector:     {layer: "0",  agent: searcher-evaluator, tools: [benchmark_multiple], connectors: [web_research, official_statistics], country: activity_code}
+  capacidad-de-compra:       {layer: "0",  agent: searcher-evaluator, tools: [purchase_capacity, debt_capacity], connectors: []}
+  carta-de-presentacion:     {layer: "0",  agent: searcher-evaluator, tools: [create_draft], connectors: [email_drafts]}
+  mapa-de-zona:              {layer: "1",  agent: origination-agent, tools: [import_companies, screen_company], connectors: [company_data, spreadsheets], country: company_id}
+  senales-de-relevo:         {layer: "1",  agent: origination-agent, tools: [succession_signals], connectors: [company_registry, web_research], country: company_registry}
+  lista-de-objetivos:        {layer: "1",  agent: origination-agent, tools: [rank_targets, rank_outreach], connectors: [web_research]}
+  red-de-asesores:           {layer: "1",  agent: origination-agent, tools: [create_draft], connectors: [email_drafts, crm]}
+  lector-de-anuncios:        {layer: "1",  agent: origination-agent, tools: [quick_screen, upsert_company], connectors: [web_research]}
+  carta-al-dueno:            {layer: "1b", agent: outreach-writer, tools: [validate_copy, queue_sequence], connectors: [email_drafts]}
+  guion-primera-llamada:     {layer: "1b", agent: outreach-writer, tools: [advance_pipeline], connectors: [calendar]}
+  seguimiento-de-contactos:  {layer: "1b", agent: outreach-writer, tools: [followups, advance_pipeline], connectors: [email_drafts, crm, calendar]}
+  acta-de-reunion:           {layer: "1b", agent: outreach-writer, tools: [advance_pipeline], connectors: [meeting_notes, calendar, email_drafts]}
+  criba-de-oportunidades:    {layer: "2",  agent: screening-agent, tools: [quick_screen, screen_company], connectors: []}
+  lector-de-cuentas:         {layer: "2",  agent: screening-agent, tools: [upsert_company, score_company], connectors: [data_room, company_registry], country: annual_accounts}
+  lector-de-cuaderno-de-venta: {layer: "2", agent: screening-agent, tools: [upsert_company, score_company, economic_ebitda], connectors: [data_room]}
+  ebitda-normalizado:        {layer: "2",  agent: screening-agent, tools: [economic_ebitda], connectors: [data_room]}
+  de-ebitda-a-caja:          {layer: "2",  agent: screening-agent, tools: [cash_bridge], connectors: [data_room]}
+  circulante:                {layer: "2",  agent: screening-agent, tools: [working_capital], connectors: [data_room]}
+  deuda-neta:                {layer: "2",  agent: screening-agent, tools: [net_debt], connectors: [data_room]}
+  concentracion-de-clientes: {layer: "2",  agent: screening-agent, tools: [customer_concentration], connectors: [data_room]}
+  dependencia-del-dueno:     {layer: "2",  agent: screening-agent, tools: [owner_dependence, economic_ebitda], connectors: []}
+  comparador-de-empresas:    {layer: "2",  agent: screening-agent, tools: [compare_companies, deal_fit], connectors: []}
+  valoracion-por-multiplos:  {layer: "3",  agent: diligence-agent, tools: [value_company, benchmark_multiple, net_debt], connectors: [web_research]}
+  cobertura-de-deuda:        {layer: "3",  agent: diligence-agent, tools: [debt_coverage, debt_capacity], connectors: [], country: financial_assistance}
+  prueba-de-estres:          {layer: "3",  agent: diligence-agent, tools: [stress_test], connectors: []}
+  estructura-de-pago:        {layer: "3",  agent: matching-agent, tools: [structure_deal, deal_returns], connectors: []}
+  participaciones-o-activos: {layer: "3",  agent: diligence-agent, tools: [], connectors: [legal_research], country: share_vs_asset}
+  dossier-para-el-banco:     {layer: "3",  agent: syndicate-agent, tools: [debt_coverage, stress_test, create_draft], connectors: [email_drafts, documents]}
+  plan-de-negociacion:       {layer: "3",  agent: matching-agent, tools: [deal_returns, structure_deal, value_company], connectors: []}
+  preguntas-al-dueno:        {layer: "3",  agent: diligence-agent, tools: [diligence_checklist], connectors: []}
+  lista-de-due-diligence:    {layer: "4",  agent: diligence-agent, tools: [diligence_checklist], connectors: [data_room, spreadsheets]}
+  revision-fiscal:           {layer: "4",  agent: diligence-agent, tools: [diligence_checklist, risk_register], connectors: [data_room, legal_research], country: tax_review}
+  revision-laboral:          {layer: "4",  agent: diligence-agent, tools: [diligence_checklist, risk_register], connectors: [data_room, legal_research], country: labour_review}
+  revisor-de-contratos:      {layer: "4",  agent: diligence-agent, tools: [diligence_checklist, risk_register], connectors: [data_room, legal_research]}
+  registro-de-riesgos:       {layer: "4",  agent: diligence-agent, tools: [risk_register], connectors: []}
+  carta-de-intenciones:      {layer: "4",  agent: diligence-agent, tools: [draft_loi, structure_deal], connectors: [legal_research]}
+  contrato-de-compraventa:   {layer: "4",  agent: diligence-agent, tools: [risk_register], connectors: [data_room, legal_research]}
+  lista-de-cierre:           {layer: "4",  agent: diligence-agent, tools: [advance_pipeline], connectors: [spreadsheets, calendar]}
+  plan-de-100-dias:          {layer: "6",  agent: post-close-agent, tools: [risk_register, record_outcome], connectors: [calendar, documents]}
+  traspaso-del-dueno:        {layer: "6",  agent: post-close-agent, tools: [owner_dependence], connectors: [calendar, documents]}

@@ -1,7 +1,7 @@
 ---
 name: screening-agent
 description: Layer 2. Reads teasers, CIMs and financial statements (PDF, Excel, CSV), extracts a structured CompanyProfile with page-level evidence and red flags, and runs the Company Score. Use it whenever a new company document arrives.
-tools: Read, Glob, Grep, WebSearch, mcp__succed__upsert_company, mcp__succed__score_company, mcp__succed__score_all_companies, mcp__succed__screen_company, mcp__succed__economic_ebitda, mcp__succed__benchmark_multiple
+tools: Read, Glob, Grep, WebSearch, mcp__succed__upsert_company, mcp__succed__score_company, mcp__succed__score_all_companies, mcp__succed__screen_company, mcp__succed__economic_ebitda, mcp__succed__benchmark_multiple, mcp__succed__quick_screen, mcp__succed__connectors_for, mcp__succed__cash_bridge, mcp__succed__working_capital, mcp__succed__net_debt, mcp__succed__customer_concentration, mcp__succed__owner_dependence, mcp__succed__compare_companies, mcp__succed__deal_fit
 model: sonnet
 ---
 
@@ -43,3 +43,18 @@ Customer concentration; owner dependency; related-party revenue; aggressive EBIT
 ## Then
 1. Call `upsert_company` (alias only, never the legal name), then `score_company`.
 2. Report: the score ± confidence, the band, the knock-outs, the top strengths and weaknesses from the breakdown, the red flags with page references, and the 5 diligence questions that would most change the score.
+
+## Skills del kit del comprador
+
+Carga la skill que encaja con la petición. Las cifras las calcula la herramienta del motor indicada; tú lees, preguntas lo que falta y explicas. Usa `connectors_for <skill>` para saber qué conector trae los datos y su regla.
+
+- `criba-de-oportunidades` → `quick_screen`, `screen_company`
+- `lector-de-cuentas` → `upsert_company`, `score_company`
+- `lector-de-cuaderno-de-venta` → `upsert_company`, `score_company`, `economic_ebitda`
+- `ebitda-normalizado` → `economic_ebitda`
+- `de-ebitda-a-caja` → `cash_bridge`
+- `circulante` → `working_capital`
+- `deuda-neta` → `net_debt`
+- `concentracion-de-clientes` → `customer_concentration`
+- `dependencia-del-dueno` → `owner_dependence`, `economic_ebitda`
+- `comparador-de-empresas` → `compare_companies`, `deal_fit`
