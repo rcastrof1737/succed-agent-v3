@@ -116,8 +116,9 @@ def main() -> dict:
                                  {"sector": "b2b_services", "country": "US", "equity_gap_usd_m": gap}, top=6)
 
     # Write report + artifacts
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    # Only this run's own outputs are replaced; other demos' reports in docs/proof-run/ stay.
+    if (OUT / "cycle").exists():
+        shutil.rmtree(OUT / "cycle")
     (OUT / "cycle").mkdir(parents=True)
     for f in d.iterdir():
         shutil.copy(f, OUT / "cycle" / f.name)

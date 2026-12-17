@@ -231,3 +231,9 @@ def test_mandate_card_hides_identity_and_demand_counts_real_theses(svc):
     assert card["equity_budget_band"] == "US$2.5M–US$5M" and "searcher_id" not in card
     d = sd.buyer_demand(svc.store, "hvac", "ES")
     assert d["buyers"] == 1 and d["by_buyer_type"] == {"search_fund": 1} and d["of_total"] == 2
+
+
+def test_every_report_linked_from_readme_is_committed():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for link in re.findall(r"\]\((docs/[^)#]+)\)", readme):
+        assert (ROOT / link).exists(), f"README links to {link}, which is missing"
