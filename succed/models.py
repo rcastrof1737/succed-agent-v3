@@ -57,6 +57,9 @@ class Thesis(BaseModel):
     transaction_types: list[str] = Field(default_factory=lambda: ["sell_100", "sell_stake"],
                                          description="sell_100 | sell_stake (control) | growth_capital")
     kyc_verified: Optional[bool] = Field(None, description="Identity and source-of-funds check done by a person")
+    # v0.4 buyer type, shown on the public mandate card (search_fund, self_funded, family_office, private_equity,
+    # consolidator, strategic, manager_buy_in, individual)
+    buyer_type: str = "search_fund"
 
 
 # ---------------------------------------------------------------- helpers

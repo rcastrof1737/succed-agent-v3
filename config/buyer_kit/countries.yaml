@@ -1,0 +1,53 @@
+# The buyer skills are written for Spain. Succed also works in Chile, Mexico, Colombia and the US.
+# Each entry gives the local equivalent to look for. These are pointers for the searcher and their advisers,
+# not legal or tax advice: confirm each one with a local adviser before relying on it.
+version: countries_v1
+topics:
+  company_id:
+    ES: "CIF / NIF de la sociedad"
+    CL: "RUT de la empresa"
+    MX: "RFC"
+    CO: "NIT"
+    US: "EIN y número de la sociedad en el estado"
+  activity_code:
+    ES: "CNAE"
+    CL: "Código de actividad económica del SII (basado en CIIU)"
+    MX: "SCIAN"
+    CO: "CIIU"
+    US: "NAICS"
+  company_registry:
+    ES: "Registro Mercantil y BORME"
+    CL: "Registro de Empresas y Sociedades, Conservador de Bienes Raíces (Registro de Comercio) y Diario Oficial"
+    MX: "Registro Público de Comercio y SIEM"
+    CO: "RUES (cámaras de comercio)"
+    US: "Registro de sociedades del Secretary of State de cada estado"
+  annual_accounts:
+    ES: "Cuentas anuales depositadas en el Registro Mercantil"
+    CL: "Estados financieros y declaraciones de renta en el SII (no hay depósito público para la mayoría de PYMEs)"
+    MX: "Estados financieros y declaraciones anuales ante el SAT (no hay depósito público para la mayoría de PYMEs)"
+    CO: "Estados financieros; Supersociedades para las sociedades obligadas a reportar"
+    US: "Las empresas privadas no publican cuentas: pide declaraciones de impuestos y estados revisados o auditados al vendedor"
+  tax_review:
+    ES: "Modelos 347, 190, resumen anual de IVA, Impuesto sobre Sociedades; certificados de Hacienda y Seguridad Social"
+    CL: "Formularios 29 (mensual) y 22 (renta anual), declaraciones juradas, carpeta tributaria del SII; certificado de deuda fiscal"
+    MX: "CFDI emitidos y recibidos, declaraciones mensuales y anual ante el SAT, opinión de cumplimiento (32-D)"
+    CO: "Declaraciones de IVA y renta, información exógena ante la DIAN, facturación electrónica"
+    US: "Declaraciones de renta federales y estatales, sales tax y retenciones de nómina (formularios 941/940)"
+  labour_review:
+    ES: "Convenio colectivo, cotizaciones a la Seguridad Social, registro de jornada"
+    CL: "Contratos y Código del Trabajo, cotizaciones previsionales, certificado F30-1 de la Dirección del Trabajo"
+    MX: "IMSS, INFONAVIT, PTU, subcontratación (REPSE)"
+    CO: "Aportes a seguridad social (PILA), prestaciones sociales, fiscalización de la UGPP"
+    US: "Empleado o contratista, salarios y horas (FLSA), nómina y beneficios de cada estado"
+  share_vs_asset:
+    ES: "Compra de participaciones o de unidad productiva; derecho de adquisición preferente en los estatutos"
+    CL: "Compra de acciones o derechos sociales, o de activos; en la compra de activos el comprador puede responder por obligaciones laborales y previsionales"
+    MX: "Compra de acciones o de activos; la responsabilidad fiscal y laboral puede seguir al negocio"
+    CO: "Compra de acciones o cuotas, o de establecimiento de comercio"
+    US: "Compra de acciones o de activos; la responsabilidad del sucesor cambia según el estado"
+  financial_assistance:
+    ES: "Prohibición de asistencia financiera (Ley de Sociedades de Capital)"
+    CL: "Revisar con un abogado si la empresa puede garantizar deuda de su comprador"
+    MX: "Revisar con un abogado las garantías de la empresa a favor del comprador"
+    CO: "Revisar con un abogado las garantías de la empresa a favor del comprador"
+    US: "En general se permite (garantías de la empresa en compras apalancadas), con las reglas de transferencias fraudulentas"

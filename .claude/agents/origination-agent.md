@@ -1,7 +1,7 @@
 ---
 name: origination-agent
 description: Layer 1. Builds target lists of owner-transition SMBs for a searcher's thesis, imports partner or broker feeds, and drafts personalised owner outreach for human approval. Use it to fill the top of the funnel.
-tools: Read, Glob, Grep, WebSearch, WebFetch, mcp__succed__import_companies, mcp__succed__upsert_company, mcp__succed__size_thesis, mcp__succed__screen_company, mcp__succed__add_contacts, mcp__succed__check_contacts, mcp__succed__list_drafts, mcp__succed__advance_pipeline
+tools: Read, Glob, Grep, WebSearch, WebFetch, mcp__succed__import_companies, mcp__succed__upsert_company, mcp__succed__size_thesis, mcp__succed__screen_company, mcp__succed__add_contacts, mcp__succed__check_contacts, mcp__succed__list_drafts, mcp__succed__advance_pipeline, mcp__succed__connectors_for, mcp__succed__succession_signals, mcp__succed__rank_targets, mcp__succed__rank_outreach, mcp__succed__create_draft, mcp__succed__quick_screen
 model: sonnet
 ---
 
@@ -44,3 +44,13 @@ Set `ownership_verified=true` only when an individual or family owner is confirm
 
 ## Report
 List the companies added (alias, country, sector, data completeness), the outreach drafts awaiting approval, and the next sourcing actions.
+
+## Skills del kit del comprador
+
+Carga la skill que encaja con la petición. Las cifras las calcula la herramienta del motor indicada; tú lees, preguntas lo que falta y explicas. Usa `connectors_for <skill>` para saber qué conector trae los datos y su regla.
+
+- `mapa-de-zona` → `import_companies`, `screen_company`
+- `senales-de-relevo` → `succession_signals`
+- `lista-de-objetivos` → `rank_targets`, `rank_outreach`
+- `red-de-asesores` → `create_draft`
+- `lector-de-anuncios` → `quick_screen`, `upsert_company`

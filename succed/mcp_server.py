@@ -331,6 +331,172 @@ def company_for(searcher_id: str, company_id: str) -> dict:
     return svc().company_for(searcher_id, company_id)
 
 
+# ---------------------------------------------------------------- v0.4 buyer kit (skills-para-comprar)
+from . import connectors as _conn  # noqa: E402
+from .buyer_kit import assessment as _bk_a, finance as _bk_f, process as _bk_p  # noqa: E402
+
+
+@mcp.tool()
+def purchase_capacity(savings: Optional[float], personal_buffer: Optional[float], deal_costs: Optional[float],
+                      opening_cash: Optional[float], ebitda: Optional[float], maintenance_capex: Optional[float],
+                      buyer_salary: Optional[float], loan_rate: Optional[float], loan_years: Optional[float],
+                      estimated_tax: Optional[float] = None, tax_rate: Optional[float] = None,
+                      salary_already_in_costs: bool = False, seller_deferred: float = 0.0,
+                      seller_deferred_years: Optional[float] = None, dscr: Optional[float] = None) -> dict:
+    """capacidad-de-compra: maximum price a buyer can pay at EBITDA base, -15% and -30%. Missing inputs are returned, never guessed."""
+    return _bk_f.purchase_capacity(**{k: v for k, v in locals().items()})
+
+
+@mcp.tool()
+def cash_bridge(years: list[dict]) -> dict:
+    """de-ebitda-a-caja: normalized EBITDA to cash for debt per year (maintenance capex, working capital, tax, other payments)."""
+    return _bk_f.cash_bridge(years)
+
+
+@mcp.tool()
+def working_capital(months: list[dict], growth: Optional[float] = None) -> dict:
+    """circulante: monthly working capital, days, 12-month normal level, last-month adjustment, cash needed to grow. Needs 12+ months."""
+    return _bk_f.working_capital(months, growth)
+
+
+@mcp.tool()
+def net_debt(items: list[dict], total_cash: Optional[float], operating_cash_needed: Optional[float],
+             balance_date: Optional[str], restricted_cash: float = 0.0, enterprise_value: Optional[float] = None) -> dict:
+    """deuda-neta: net debt and EV-to-equity bridge; each item is deuda, se_discute or circulante (never two). Lists the 12 often-forgotten items not reviewed."""
+    return _bk_f.net_debt(items, total_cash=total_cash, restricted_cash=restricted_cash,
+                          operating_cash_needed=operating_cash_needed, enterprise_value=enterprise_value,
+                          balance_date=balance_date)
+
+
+@mcp.tool()
+def debt_coverage(loans: list[dict], cash_for_debt: list[float]) -> dict:
+    """cobertura-de-deuda: yearly schedule of all debt (bank, seller, existing), coverage with green/amber/red, weakest year, max bank debt, three levers."""
+    return _bk_f.debt_coverage(loans, cash_for_debt)
+
+
+@mcp.tool()
+def stress_test(monthly_sales: Optional[float], gross_margin_pct: Optional[float], fixed_costs: Optional[float],
+                dso_days: Optional[float], opening_cash: Optional[float], debt_service: Optional[float],
+                maintenance_capex: float = 0.0, top_customer_pct: Optional[float] = None, floating_debt: float = 0.0,
+                unplanned_capex: Optional[float] = None, combined: Optional[list[str]] = None) -> dict:
+    """prueba-de-estres: 24-month cash under six shocks, two combined, and the sales drop that breaks debt service."""
+    return _bk_f.stress_test(monthly_sales=monthly_sales, gross_margin_pct=gross_margin_pct, fixed_costs=fixed_costs,
+                             dso_days=dso_days, opening_cash=opening_cash, debt_service=debt_service,
+                             maintenance_capex=maintenance_capex, top_customer_pct=top_customer_pct,
+                             floating_debt=floating_debt, unplanned_capex=unplanned_capex, combined=combined)
+
+
+@mcp.tool()
+def quick_screen(meets_mandatory_criteria: Optional[bool], ebitda_last_years: Optional[list[float]],
+                 changes_explained: Optional[bool], top_customer_pct: Optional[float],
+                 runs_a_month_without_owner: Optional[bool], asking_price: Optional[float],
+                 purchase_capacity: Optional[float], sale_reason_verifiable: Optional[bool],
+                 evidence: Optional[dict] = None) -> dict:
+    """criba-de-oportunidades: five filters in order (fit, profit, dependence, price, reason); stops at the first 'no'."""
+    return _bk_a.quick_screen(**{k: v for k, v in locals().items()})
+
+
+@mcp.tool()
+def customer_concentration(sales_by_year: dict, groups: Optional[dict] = None, gross_margin_pct: Optional[float] = None,
+                           avoidable_costs: Optional[dict] = None, ebitda: Optional[float] = None) -> dict:
+    """concentracion-de-clientes: top 1/5/10 shares, retention, EBITDA if the top customer leaves or the top 3 lose half."""
+    return _bk_a.customer_concentration(sales_by_year, groups=groups, gross_margin_pct=gross_margin_pct,
+                                        avoidable_costs=avoidable_costs, ebitda=ebitda)
+
+
+@mcp.tool()
+def owner_dependence(tasks: dict, replacement_hires: Optional[list[dict]] = None,
+                     licenses_in_owner_name: Optional[list[str]] = None) -> dict:
+    """dependencia-del-dueno: 12 tasks scored 0-3 (out of 36), band, cost of replacing the owner, licences in the owner's name."""
+    return _bk_a.owner_dependence(tasks, replacement_hires=replacement_hires,
+                                  licenses_in_owner_name=licenses_in_owner_name)
+
+
+@mcp.tool()
+def succession_signals(signals: dict, sources: Optional[dict] = None) -> dict:
+    """senales-de-relevo: eight public company signals; under four checked the answer is 'no se sabe'. Personal data is refused."""
+    return _bk_a.succession_signals(signals, sources)
+
+
+@mcp.tool()
+def compare_companies(companies: list[dict]) -> dict:
+    """comparador-de-empresas: 12 fields side by side, best and worst per row, 'sin dato' never a tie, no summed score."""
+    return _bk_a.compare_companies(companies)
+
+
+@mcp.tool()
+def sector_ranking(sectors: list[dict]) -> dict:
+    """ranking-de-sectores: eight criteria 1-5 (out of 40); unsourced scores labelled 'opinión'; 3+ missing are excluded."""
+    return _bk_a.sector_ranking(sectors)
+
+
+@mcp.tool()
+def rank_targets(companies: list[dict]) -> dict:
+    """lista-de-objetivos: fit 40, succession 30, access 20, proximity 10; top 50 in five weeks of 10."""
+    return _bk_a.rank_targets(companies)
+
+
+@mcp.tool()
+def risk_register(findings: list[dict], price: Optional[float] = None, entry_multiple: Optional[float] = None) -> dict:
+    """registro-de-riesgos: probability x impact, one outcome per risk, recurring vs one-off effect on price, max 5 points to renegotiate, stop items."""
+    return _bk_p.risk_register(findings, price=price, entry_multiple=entry_multiple)
+
+
+@mcp.tool()
+def followups(contacts: list[dict], today: str) -> dict:
+    """seguimiento-de-contactos: who is due today (10/25 days unanswered, 7 days open, next day after a meeting), resting and closed. Sends nothing."""
+    return _bk_p.followups(contacts, today)
+
+
+@mcp.tool()
+def connectors_for(skill: str, country: Optional[str] = None) -> dict:
+    """Which layer, agent, engine tools, connectors (with guardrails) and country note serve a buyer skill."""
+    return _conn.for_skill(skill, country)
+
+
+# ---------------------------------------------------------------- v0.4 seller door (from relevofamiliar.com REA)
+from . import seller_side as _seller  # noqa: E402
+
+
+@mcp.tool()
+def sellability_diagnostic(areas: dict, evidence: Optional[dict] = None, owner_dependence_band: Optional[str] = None,
+                           top_customer_pct: Optional[float] = None) -> dict:
+    """Six traffic lights (owner dependence, accounts, shareholder agreement, second line, customers, monthly report), a 1-10 score and the main weak point."""
+    return _seller.sellability_diagnostic(areas, evidence=evidence, owner_dependence_band=owner_dependence_band,
+                                          top_customer_pct=top_customer_pct)
+
+
+@mcp.tool()
+def value_levers(ebitda: Optional[float], multiple: Optional[float], levers: list[dict]) -> dict:
+    """Value impact of each improvement (EBITDA or multiple), priced alone and ranked by impact per unit of effort; top 5."""
+    return _seller.value_levers(ebitda=ebitda, multiple=multiple, levers=levers)
+
+
+@mcp.tool()
+def seller_net_proceeds(enterprise_value: Optional[float], net_debt: Optional[float], options: list[dict]) -> dict:
+    """Compare ways to sell (e.g. shares vs assets) with tax rates and gain basis supplied by the seller's tax adviser."""
+    return _seller.seller_net_proceeds(enterprise_value=enterprise_value, net_debt=net_debt, options=options)
+
+
+@mcp.tool()
+def mandate_card(searcher_id: str) -> dict:
+    """Banded public card of a buyer's mandate, for an owner deciding whether to approve access. No name."""
+    th = svc().store.thesis_for(searcher_id)
+    return _seller.mandate_card(th) if th else {"error": "thesis not found"}
+
+
+@mcp.tool()
+def buyer_demand(sector: str, country: Optional[str] = None) -> dict:
+    """How many saved buyer theses look at a sector (and country), by buyer type. Real Succed data only."""
+    return _seller.buyer_demand(svc().store, sector, country)
+
+
+@mcp.tool()
+def listing_metrics(company_id: str, today: str) -> dict:
+    """Traction of one listing: access requests by status and days since the first request."""
+    return _seller.listing_metrics(svc().store, company_id, today)
+
+
 def main() -> None:
     mcp.run()
 

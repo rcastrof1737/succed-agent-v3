@@ -1,0 +1,67 @@
+# Buyer kit ("skills-para-comprar") thresholds. Numbers marked SKILL come from the skill text itself;
+# numbers marked ASSUMPTION are Succed modelling choices that a partner can change (bump version).
+version: buyer_kit_v1
+currency_note: "Amounts are in whatever currency the user gives (EUR, USD, CLP...). Tools never convert."
+capacity:
+  dscr: 1.25                          # SKILL capacidad-de-compra / cobertura-de-deuda (working threshold)
+  ebitda_haircuts: [0.0, 0.15, 0.30]  # SKILL capacidad-de-compra
+coverage:
+  green: 1.25                         # SKILL cobertura-de-deuda
+  amber: 1.0                          # SKILL
+working_capital:
+  min_months: 12                      # SKILL circulante (24 better for seasonal)
+  growth_test: 0.10                   # SKILL
+net_debt:
+  forgotten_items:                    # SKILL deuda-neta, step 2
+    - impuestos_aplazados
+    - seguridad_social_aplazada
+    - impuesto_del_ano
+    - pagas_devengadas
+    - vacaciones
+    - bonus
+    - indemnizaciones
+    - deudas_con_socios
+    - dividendos_aprobados
+    - proveedores_vencidos
+    - anticipos_de_clientes
+    - inversiones_sin_pagar
+stress:
+  months: 24                          # SKILL prueba-de-estres
+  shocks:                             # SKILL
+    ventas_menos_20: {sales_factor: 0.80}
+    pierde_cliente_mayor: {lose_top_customer: true}
+    margen_menos_3pp: {gross_margin_pts: -3}
+    cobro_mas_30_dias: {dso_extra_days: 30}
+    tipo_mas_2pp: {rate_extra: 0.02}
+    maquina_imprevista: {unplanned_capex_month: 6}
+  combined_default: [ventas_menos_20, cobro_mas_30_dias]   # ASSUMPTION: the user should name the two most likely
+quick_screen:
+  max_top_customer_pct: 30            # SKILL criba-de-oportunidades
+  positive_ebitda_years: 3            # SKILL
+owner_dependence:
+  tasks: [vender, poner_precios, comprar, cobrar, pagar, contratar, producir, resolver_averias,
+          hablar_con_el_banco, clientes_grandes, licencias, avales]           # SKILL
+  bands: {baja: 12, media: 24}        # SKILL: <=12 low, 13-24 medium, >=25 high
+succession:
+  signals: [administrador_mas_25_anos, sin_familiar_en_cargos, ventas_planas_3_anos,
+            inversion_bajo_amortizacion, web_sin_cambios, nave_en_venta, dividendos_altos_sin_proyectos,
+            cambios_registro_mercantil]                                       # SKILL senales-de-relevo
+  min_checked: 4                      # SKILL: fewer than 4 checked -> "no se sabe"
+  alta_min_yes: 5                     # ASSUMPTION (the skill gives no cut-offs)
+  media_min_yes: 3                    # ASSUMPTION
+targets:
+  points: {encaje: 40, relevo: 30, acceso: 20, cercania: 10}   # SKILL lista-de-objetivos
+  top_n: 50
+  per_week: 10
+sectors:
+  criteria: [ingresos_recurrentes, empresas_pequenas, duenos_cerca_jubilacion, inversion_necesaria,
+             dependencia_del_dueno, licencias, riesgo_tecnologico, encaje_comprador]   # SKILL ranking-de-sectores
+  max_missing: 2                      # SKILL: 3 or more missing -> out of the ranking
+risks:
+  outcomes: [bajar_precio, retener_dinero, garantia_vendedor, arreglar_antes_del_cierre, aceptar, parar]  # SKILL
+  max_renegotiation_points: 5         # SKILL registro-de-riesgos
+followups:
+  statuses: [sin_contestar, abierto, reunion, documentos, oferta, cerrado]   # SKILL seguimiento-de-contactos
+  days: {sin_contestar: [10, 25], abierto: [7], reunion: [1]}               # SKILL
+  max_unanswered: 3                   # SKILL
+  rest_months: 6                      # SKILL

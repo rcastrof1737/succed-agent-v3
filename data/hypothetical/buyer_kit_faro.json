@@ -1,0 +1,25 @@
+{
+  "_note": "HYPOTHETICAL. Teaser figures come from data/sample/teaser_proyecto_faro.md (fictitious company, EUR millions). Every other input is invented for the demo and marked 'hyp'.",
+  "teaser": {"revenue": 10.6, "ebitda_reported": 2.4, "capex": 0.42, "asking_ev": 15.0, "top_customer_pct": 14},
+  "buyer_hyp": {"savings": 4.5, "personal_buffer": 0.3, "deal_costs": 0.45, "opening_cash": 0.4, "buyer_salary": 0.15,
+                "tax_rate": 0.25, "loan_rate": 0.055, "loan_years": 7, "seller_deferred": 1.5, "seller_deferred_years": 4},
+  "ebitda_normalized_hyp": 2.25,
+  "loans_hyp": [{"name": "banco", "principal": 7.5, "rate": 0.055, "years": 7, "grace_years": 1, "kind": "banco"},
+                {"name": "aplazado vendedor", "principal": 1.5, "rate": 0.03, "years": 4, "grace_years": 1, "kind": "vendedor"}],
+  "cash_for_debt_hyp": [1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8],
+  "monthly_hyp": {"monthly_sales": 0.883, "gross_margin_pct": 52, "fixed_costs": 0.27, "dso_days": 60, "opening_cash": 0.4,
+                  "debt_service": 0.16, "maintenance_capex": 0.035, "unplanned_capex": 0.3},
+  "owner_tasks_hyp": {"vender": 3, "poner_precios": 2, "comprar": 1, "cobrar": 1, "pagar": 1, "contratar": 2, "producir": 1,
+                      "resolver_averias": 1, "hablar_con_el_banco": 3, "clientes_grandes": 3, "licencias": 0, "avales": 2},
+  "risks_hyp": [
+    {"title": "Equipo de ensayo antiguo sin reponer", "probability": 4, "impact": 3, "outcome": "bajar_precio", "recurring": false, "one_off_amount": 0.35},
+    {"title": "Contrato marco del mayor cliente vence en 2027", "probability": 3, "impact": 4, "outcome": "garantia_vendedor"},
+    {"title": "Sueldo del dueño por debajo de mercado", "probability": 5, "impact": 2, "outcome": "bajar_precio", "recurring": true, "annual_amount": 0.08}
+  ],
+  "seller_areas_hyp": {"cuentas": "verde", "pacto_de_socios": "verde", "segunda_linea": "ambar", "informe_mensual": "ambar"},
+  "levers_hyp": [
+    {"name": "Director técnico que firme los informes", "multiple_delta": 0.4, "effort": 3, "months": 9},
+    {"name": "Renovar contratos marco a 3 años", "multiple_delta": 0.3, "effort": 2, "months": 6},
+    {"name": "Revisión de precios en contratos antiguos", "ebitda_delta": 0.12, "effort": 2, "months": 4}
+  ]
+}

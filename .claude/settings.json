@@ -29,7 +29,35 @@
       "mcp__succed__debt_capacity",
       "mcp__succed__benchmark_multiple",
       "mcp__succed__diligence_checklist",
-      "mcp__succed__investor_shortlist"
+      "mcp__succed__investor_shortlist",
+      "mcp__succed__value_company",
+      "mcp__succed__structure_deal",
+      "mcp__succed__deal_fit",
+      "mcp__succed__rank_deals",
+      "mcp__succed__public_card",
+      "mcp__succed__company_for",
+      "mcp__succed__purchase_capacity",
+      "mcp__succed__cash_bridge",
+      "mcp__succed__working_capital",
+      "mcp__succed__net_debt",
+      "mcp__succed__debt_coverage",
+      "mcp__succed__stress_test",
+      "mcp__succed__quick_screen",
+      "mcp__succed__customer_concentration",
+      "mcp__succed__owner_dependence",
+      "mcp__succed__succession_signals",
+      "mcp__succed__compare_companies",
+      "mcp__succed__sector_ranking",
+      "mcp__succed__rank_targets",
+      "mcp__succed__risk_register",
+      "mcp__succed__followups",
+      "mcp__succed__connectors_for",
+      "mcp__succed__sellability_diagnostic",
+      "mcp__succed__value_levers",
+      "mcp__succed__seller_net_proceeds",
+      "mcp__succed__mandate_card",
+      "mcp__succed__buyer_demand",
+      "mcp__succed__listing_metrics"
     ],
     "ask": [
       "mcp__succed__create_draft",
@@ -39,7 +67,8 @@
       "mcp__succed__add_contacts",
       "mcp__succed__save_voice_profile",
       "mcp__succed__queue_sequence",
-      "mcp__succed__run_cycle"
+      "mcp__succed__run_cycle",
+      "mcp__succed__request_access"
     ],
     "deny": [
       "Bash(python -m succed.cli approve:*)",
@@ -48,7 +77,9 @@
       "Bash(wget:*)",
       "Read(./.env)",
       "Read(./data/private/**)",
-      "Read(./data/private/voice/**)"
+      "Read(./data/private/voice/**)",
+      "Bash(python -m succed.cli grant-access:*)",
+      "Bash(succed grant-access:*)"
     ]
   }
 }

@@ -1,0 +1,41 @@
+# Connector registry: which external system serves each capability the agents need, and the guardrail
+# that always applies. Connectors are MCP servers configured in Claude (claude.ai or Claude Code), not code
+# inside Succed. Succed's own engine stays the `succed` MCP server in .mcp.json.
+version: connectors_v1
+capabilities:
+  email_drafts:
+    connectors: [Gmail, Microsoft 365 (Outlook)]
+    guardrail: "Solo borradores. No se envía nada sin una persona con nombre (reglas 3 y 11 de CLAUDE.md)."
+  calendar:
+    connectors: [Google Calendar, Microsoft 365 (Outlook)]
+    guardrail: "Propón horarios; crea la cita solo si el comprador lo pide."
+  meeting_notes:
+    connectors: [Plaud, Zoom, Microsoft 365 (Teams)]
+    guardrail: "Lee solo la grabación o transcripción que indique el comprador; lo que no se oye bien se marca como dudoso."
+  data_room:
+    connectors: [Google Drive, Microsoft 365 (SharePoint), Notion]
+    guardrail: "Solo lectura. Antes de leer un documento del vendedor, confirma que el NDA permite usar herramientas de IA (lector-de-cuaderno-de-venta, paso 1)."
+  documents:
+    connectors: [Claude Docs, Google Drive, Microsoft 365 (SharePoint)]
+    guardrail: "Escribe en el espacio del comprador; no compartas nada fuera sin él."
+  spreadsheets:
+    connectors: [Claude Sheets, Google Drive, Microsoft 365 (SharePoint)]
+    guardrail: "Nunca borres filas: las descartadas van a su propia pestaña (mapa-de-zona)."
+  crm:
+    connectors: [Notion, HubSpot, Clay]
+    guardrail: "Quien pidió que no le contacten queda cerrado para siempre (seguimiento-de-contactos)."
+  company_data:
+    connectors: [Clay, Firecrawl, Apollo]
+    guardrail: "Solo datos de contacto públicos de la empresa; las búsquedas de pago cuentan contra config/budgets.yaml."
+  company_registry:
+    connectors: [Firecrawl (búsqueda web y de gobierno), proveedores con licencia de datos de registro]
+    guardrail: "Primero registros oficiales. Solo datos de la empresa: nada personal, de salud ni de familia."
+  official_statistics:
+    connectors: [Firecrawl (búsqueda web y de gobierno)]
+    guardrail: "Cita fuente, año y enlace; no traslades datos de otro país."
+  web_research:
+    connectors: [Firecrawl, búsqueda web]
+    guardrail: "Respeta las condiciones de cada web; nada detrás de un inicio de sesión (regla 8 de CLAUDE.md)."
+  legal_research:
+    connectors: [Jurispeed (Chile), Firecrawl búsqueda de gobierno (EE. UU.)]
+    guardrail: "Sirve para preparar preguntas al abogado; nunca es asesoría legal (regla 9 de CLAUDE.md)."

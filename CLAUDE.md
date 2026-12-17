@@ -20,7 +20,13 @@ You (Claude) are the reasoning layer. The `succed` MCP server is the determinist
 | 4. Diligence and execution | `diligence-agent` | `diligence_checklist`, `deal_returns`, `debt_capacity`, `draft_loi`, `draft_ic_memo`, `advance_pipeline` |
 | 4b. Syndicate | `syndicate-agent` | `investor_shortlist`, `deal_returns` |
 | 5. Learning loop | `learning-agent` | `scorecard`, `record_outcome`, `calibrate`, `returns_levers` |
+| S. Seller door | `seller-readiness-agent` | `sellability_diagnostic`, `value_levers`, `seller_net_proceeds`, `buyer_demand`, `mandate_card`, `listing_metrics` |
+| 6. After closing | `post-close-agent` | `owner_dependence`, `risk_register`, `record_outcome` |
 | Orchestration | main session | `run_cycle` (gated; always halts before sending) |
+
+### Buyer kit (42 skills in `.claude/skills/`, in Spanish)
+
+The "skills-para-comprar" are installed one folder each. Every skill keeps its own text and ends with an "En Succed" section naming its layer, agent, the engine tools that compute its figures, its connectors and the local equivalent outside Spain. Map: `config/buyer_kit/skills_map.yaml` and `docs/buyer-kit/README.md`. Engine: `succed/buyer_kit/` (`purchase_capacity`, `cash_bridge`, `working_capital`, `net_debt`, `debt_coverage`, `stress_test`, `quick_screen`, `customer_concentration`, `owner_dependence`, `succession_signals`, `compare_companies`, `sector_ranking`, `rank_targets`, `risk_register`, `followups`). `connectors_for <skill>` returns the connectors and their guardrails (`config/connectors.yaml`).
 
 ## Non-negotiable rules
 
@@ -39,6 +45,8 @@ You (Claude) are the reasoning layer. The `succed` MCP server is the determinist
 13. **Price on economic EBITDA.** Every seller add-back is accepted, rejected or partially accepted with a reason; the base case exits at the entry multiple.
 14. **Sellers control access.** Before access a buyer sees only `public_card` (bands, no figures, no price). Access needs NDA acceptance, verified KYC and a named person's approval (`succed grant-access <id> --by <name>`). Agents cannot approve. Max 4 buyers hold access per company.
 15. **Structures are proposals.** `structure_deal` terms are illustrative per-country assumptions; an LOI still goes through `create_draft`, counsel and the IC.
+16. **Connectors carry their guardrail.** Email connectors write drafts only; data rooms are read-only and need the NDA to allow AI tools; registries are company data only, never personal data. `connectors_for` returns the rule with the connector.
+17. **Taxes come from advisers.** `seller_net_proceeds` and the buyer kit apply tax rates the user's adviser supplies; never choose a tax rate or legal treatment.
 
 ## Conventions
 
@@ -55,5 +63,6 @@ You (Claude) are the reasoning layer. The `succed` MCP server is the determinist
 - `/pilot-scorecard [investor]`, `/calibrate`, `/returns`
 - `/run-cycle`, `/find-contacts`, `/setup-voice`, `/write-outreach`, `/rank-outreach`, `/ideate-niches`
 - `/value-company`, `/structure-deal`, `/deal-fit <searcher> [company]`
+- `/buyer-kit <question>`, `/seller-readiness <company>`
 - `/economic-ebitda`, `/deal-returns`, `/debt-capacity`, `/dd-checklist`, `/investor-shortlist`
 - Third-party methods and data are credited in `THIRD_PARTY_NOTICES.md`.
